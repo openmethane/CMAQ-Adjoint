@@ -107,7 +107,9 @@ advection side is in `cmaq/CCTM/hadv/zenodo_dadj_bwd/` (`hadv_bwd.F`,
 
 ## Validation
 
-Measured on the test bundle's 10 × 10 × 32 domain for 2022-12-07. The forcing
+Measured on the test bundle's 10 × 10 × 32 domain for 2022-12-07, in
+`cmaq-adjoint-test-data.20261028.tar.gz`, whose meteorology predates the
+current bundle's and whose BCON had a single time-independent record. The forcing
 is the bundle's `FORCE.20221207.nc`, a single unit cell in the surface layer
 at 24:00. The hourly BCON is the bundle's
 `cmaq/BCON.d01.au-test_v1.CH4only.hourly.nc`, described in `tests/README.md`.
@@ -160,8 +162,8 @@ with `ADJ_LGRID_BC` set and unset.
 `tests/test-run.sh` covers what can be checked without netCDF tools in the
 image:
 
-- the backward run with `ADJ_LGRID_BC` set, against both the single-record
-  and the hourly BCON;
+- the backward run with `ADJ_LGRID_BC` set, against both the bundle's
+  6-hourly BCON and the hourly one;
 - that the output is not empty;
 - that single-process and two-process runs agree.
 

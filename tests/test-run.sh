@@ -23,7 +23,7 @@ ADJ_FWD_BIN="${ADJ_FWD_BIN:-/opt/cmaq/bin/ADJOINT_FWD}"
 ADJ_BWD_BIN="${ADJ_BWD_BIN:-/opt/cmaq/bin/ADJOINT_BWD}"
 
 # url to the test data bundle
-TEST_DATA_URL="${TEST_DATA_URL:-https://openmethane.s3.amazonaws.com/tests/cmaq-adjoint/cmaq-adjoint-test-data.20261028.tar.gz}"
+TEST_DATA_URL="${TEST_DATA_URL:-https://openmethane.s3.amazonaws.com/tests/cmaq-adjoint/cmaq-adjoint-test-data.20261216.tar.gz}"
 
 # path to this script and its parent folder
 TESTS_ROOT="$( cd -- "$(dirname "$0")" >/dev/null 2>&1 ; pwd -P )"
@@ -43,7 +43,7 @@ fi
 DATA_DIR="${TEST_DATA_DIR}"
 
 # hourly BCON for the test day (see tests/make-hourly-bcon.py). The bundle's
-# own BCON has a single time-independent record.
+# own BCON has 6-hourly records, made from CAMS.
 HOURLY_BCON="${TEST_DATA_DIR}/cmaq/BCON.d01.au-test_v1.CH4only.hourly.nc"
 
 # The bundle gained fwd.env (renamed from test.env), bwd.env and the adjoint
@@ -114,7 +114,7 @@ assert_no_nan () {
 #
 # The threshold is deliberately loose. Measured on this domain: a run with
 # all-zero forcing produces ~6 kB of non-zero bytes (header only), a run with
-# the real forcing ~245 kB. 20 kB sits well clear of both. This is a smoke
+# the real forcing ~325 kB. 20 kB sits well clear of both. This is a smoke
 # test, not a numerical check -- it distinguishes "sensitivities were
 # computed" from "the field is empty", nothing finer.
 #
@@ -138,8 +138,8 @@ assert_has_nonzero_data () {
 
 # IO/API boundary files are small, so the 20 kB default above would reject
 # a correct one. Measured on this domain: the ADJ_LGRID_BC header alone is
-# ~5.8 kB of non-zero bytes, and the bundle's single-record BCON adds ~3.3 kB
-# of data on top (only the slots on inflow faces are non-zero), ~9.2 kB in
+# ~5.9 kB of non-zero bytes, and with the bundle's 6-hourly BCON the data
+# adds ~15 kB on top (only the slots on inflow faces are non-zero), ~21 kB in
 # all. 7.5 kB sits between the two. The hourly BCON gives ~72 kB.
 ADJ_LGRID_BC_MIN_BYTES=7500
 
@@ -280,10 +280,10 @@ assert_has_nonzero_data "${RUN_DIR}/output/ADJ_LGRID_BC.20221207.nc" \
   "${ADJ_LGRID_BC_MIN_BYTES}"
 
 # --------------------------------------------------------------------------
-# The same as 003 with an hourly BCON, which takes the backward model's
-# boundary sensitivity through the interpolation between BCON records that
-# the bundle's single-record BCON never exercises. The forward run must use
-# the same BCON, since the backward run replays it.
+# The same as 003 with an hourly BCON, whose values differ by hour, edge and
+# layer, so a BCON record or perimeter slot that the backward model's boundary
+# sensitivity puts in the wrong place shows up. The forward run must use the
+# same BCON, since the backward run replays it.
 echo "=== 004: forward then backward, hourly BCON, single process ==="
 prepare_test_run "${TEST_RUNS_ROOT}/004-bwd-bc-sp"
 read_environment_vars "${TEST_DATA_DIR}/fwd.env"

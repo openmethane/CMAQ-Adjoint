@@ -27,13 +27,12 @@ It needs netCDF4, which the runtime image deliberately does not carry, e.g.
         --template tests/test-data/cmaq/BCON.d01.au-test_v1.CH4only.nc \\
         --output tests/test-data/cmaq/BCON.d01.au-test_v1.CH4only.hourly.nc
 
-The test bundle's BCON has a single time-independent record (TSTEP = 0), so
-it never exercises the backward model's interpolation between BCON records.
-Production BCON is hourly: one record per hour of the day plus one, the same
-time axis as the meteorology. This writes that shape for the test day,
-2022-12-07, 25 records from 00:00 to 24:00.
+The test bundle's BCON, made by openmethane from CAMS, has 5 records 6 hours
+apart, in which neighbouring perimeter slots and layers hold similar values.
+This writes one record per hour of the test day plus one, the same time axis
+as the meteorology: 2022-12-07, 25 records from 00:00 to 24:00.
 
-The values are the template's, scaled by a factor that differs by hour, by
+The values are the template's first record, scaled by a factor that differs by hour, by
 perimeter edge and by layer. That keeps them physically sensible while
 making a record, edge or layer that ADJ_LGRID_BC puts in the wrong place show
 up as a different value, rather than as the same number in a different slot.
@@ -89,7 +88,7 @@ def main(argv=None):
         "--template",
         required=True,
         type=pathlib.Path,
-        help="the test bundle's single-record BCON file",
+        help="the test bundle's BCON file; its first record is used",
     )
     parser.add_argument(
         "--output", required=True, type=pathlib.Path, help="file to write"
@@ -131,7 +130,7 @@ def main(argv=None):
                      TSTEP=np.int32(TSTEP))
         attrs["FILEDESC"] = (
             "Hourly BCON for the CMAQ-Adjoint boundary sensitivity test, "
-            "derived from the test bundle's single-record BCON by "
+            "derived from the first record of the test bundle's BCON by "
             "tests/make-hourly-bcon.py"
         ).ljust(80 * 60)
         dst.setncatts(attrs)
