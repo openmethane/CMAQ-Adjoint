@@ -107,9 +107,8 @@ advection side is in `cmaq/CCTM/hadv/zenodo_dadj_bwd/` (`hadv_bwd.F`,
 
 ## Validation
 
-Measured on the test bundle's 10 × 10 × 32 domain for 2022-12-07, in
-`cmaq-adjoint-test-data.20261028.tar.gz`, whose meteorology predates the
-current bundle's and whose BCON had a single time-independent record. The forcing
+Measured with test bundle `cmaq-adjoint-test-data.20261028.tar.gz`, on its
+10 × 10 × 32 domain for 2022-12-07. The forcing
 is the bundle's `FORCE.20221207.nc`, a single unit cell in the surface layer
 at 24:00. The hourly BCON is the bundle's
 `cmaq/BCON.d01.au-test_v1.CH4only.hourly.nc`, described in `tests/README.md`.
@@ -120,7 +119,7 @@ uniform mixing ratio uniform, then
 
 | BCON | Σ `ADJ_LGRID` (00:00) | Σ `ADJ_LGRID_BC` | total | Σ forcing |
 |---|---|---|---|---|
-| bundle, single record | 0.0000 | 1.0001 | 1.0001 | 1 |
+| time-independent (`TSTEP = 0`) | 0.0000 | 1.0001 | 1.0001 | 1 |
 | hourly | 0.0000 | 1.0001 | 1.0001 | 1 |
 
 After 24 hours on a 100 km domain, the initial condition has been flushed out
