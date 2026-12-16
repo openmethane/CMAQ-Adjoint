@@ -76,18 +76,17 @@ both would produce a plausible non-zero field. With one populated time step at
 the run end, an off-by-one read misses it completely and the sensitivities
 come back identically zero.
 
-Measured on this domain: the correct run writes ~245 kB of non-zero bytes into
+Measured on this domain: the correct run writes ~325 kB of non-zero bytes into
 `ADJ_LGRID`, a run that never picks the forcing up writes ~6 kB (the netCDF
 header alone). Note that the latter still reports *normal completion* — the
 emptiness check, not the completion check, is what catches it.
 
-To regenerate the file:
+To regenerate the file, from the `force_template.nc` in openmethane's test
+data bundle (see "Test data" below):
 
 ```shell
-# needs netCDF4, which the test image deliberately does not carry;
-# py4dvar's virtualenv has it
-/path/to/openmethane/.venv/bin/python tests/make-force-file.py \
-    --template /path/to/openmethane/tests/test-data/templates/force_template.nc \
+uv run --no-project --with netCDF4 tests/make-force-file.py \
+    --template /path/to/openmethane-test-data/templates/force_template.nc \
     --output tests/test-data/FORCE.20221207.nc
 ```
 
@@ -98,16 +97,16 @@ production.
 
 ## The hourly BCON
 
-The bundle's `BCON.d01.au-test_v1.CH4only.nc` has a single time-independent
-record (`TSTEP = 0`), so it never exercises the backward model's interpolation
-between BCON records. Production BCON is hourly. Cases 004–006 use
-the bundle's `cmaq/BCON.d01.au-test_v1.CH4only.hourly.nc` instead. It has 25
-hourly records covering the test day, with values that vary by hour, edge and
-layer, so a misplaced record or perimeter slot in `ADJ_LGRID_BC` shows up as a
-different value.
+The bundle's `BCON.d01.au-test_v1.CH4only.nc` is the one openmethane makes
+from CAMS, with 5 records 6 hours apart. Neighbouring perimeter slots and
+layers hold similar values in it. Cases 004–006 use the bundle's
+`cmaq/BCON.d01.au-test_v1.CH4only.hourly.nc` instead. It has 25 hourly records
+covering the test day, with values that vary by hour, edge and layer, so a
+misplaced record or perimeter slot in `ADJ_LGRID_BC` shows up as a different
+value.
 
-It is generated from the single-record BCON by `make-hourly-bcon.py`, so the
-smoke test needs no Python in the image. To regenerate it, then rebuild the
+It is generated from the first record of the bundle's BCON by
+`make-hourly-bcon.py`, so the smoke test needs no Python in the image. To regenerate it, then rebuild the
 bundle as described below:
 
 ```shell
@@ -125,14 +124,31 @@ present, so delete that directory to pick up a new bundle.
 The bundle contains:
 
 ```
+README.md               where each file came from
 fwd.env                 environment shared by all cases
 bwd.env                 backward-run environment, sourced after fwd.env
 FORCE.20221207.nc       adjoint forcing (see above)
-mcip/                   sample MCIP output for the au-test_v1 domain
+mcip/                   MCIP output for the au-test_v1 domain
 emissions/              emissions for the matching domain and date
 cmaq/                   initial and boundary conditions, including the
                         hourly BCON (see above)
 ```
+
+The MCIP output, ICON, BCON and emissions, and the template of the forcing
+file, come from openmethane's `openmethane` test data bundle, the one named in
+its `tests/test-data/bundles.yaml`. The bundle's `README.md` says which one
+and which file each came from. To rebuild from a newer one, unpack it and copy
+its 2022-12-07 files to the same places:
+
+| In this bundle | In openmethane's |
+| --- | --- |
+| `mcip/` | `mcip/2022-12-07/d01/`: `GRIDDESC`, `GRIDCRO2D_*`, `GRIDDOT2D_*`, `METBDY3D_*`, `METCRO2D_*`, `METCRO3D_*`, `METDOT3D_*` |
+| `cmaq/ICON.d01.au-test_v1.CH4only.nc` | `cmaq/2022-12-07/d01/ICON.d01.au-test_v1.CH4only.nc` |
+| `cmaq/BCON.d01.au-test_v1.CH4only.nc` | `cmaq/2022-12-07/d01/BCON.d01.au-test_v1.CH4only.nc` |
+| `emissions/emis.2022-12-07.nc` | `daily-run/run-cmaq/emissions/emis.2022-12-07.nc` |
+
+Then regenerate the forcing file and the hourly BCON as described above, and
+update `README.md` in `test-data/`.
 
 Test data is bundled by compressing the contents of `test-data/`. Write the
 archive outside the repo so it is not picked up as an untracked file, and

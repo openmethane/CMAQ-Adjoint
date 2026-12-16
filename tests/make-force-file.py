@@ -20,11 +20,11 @@ This is a development-time tool, not part of the test run. The file it
 produces is shipped in the test-data bundle, and this script exists so that
 file is reproducible rather than an opaque binary of unknown provenance.
 
-It needs netCDF4, which the runtime image deliberately does not carry. Run it
-on a host with py4dvar's virtualenv available, e.g.
+It needs netCDF4, which the runtime image deliberately does not carry. The
+template is the one in openmethane's test data bundle (see tests/README.md), e.g.
 
-    /path/to/openmethane/.venv/bin/python tests/make-force-file.py \\
-        --template /path/to/openmethane/tests/test-data/templates/force_template.nc \\
+    uv run --no-project --with netCDF4 tests/make-force-file.py \\
+        --template /path/to/openmethane-test-data/templates/force_template.nc \\
         --output tests/test-data/FORCE.20221207.nc
 
 The forcing is deliberately a single non-zero cell in the *final* time step
